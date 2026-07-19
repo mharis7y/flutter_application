@@ -1,180 +1,78 @@
 import 'package:flutter/material.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+import 'screens/dashboard_screen.dart';
+import 'screens/invoice_list_screen.dart';
+import 'screens/settings_screen.dart';
+import 'utils/app_theme.dart';
 
-void main() {
-  runApp(const MyApp());
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Hive.initFlutter();
+  await Hive.openBox('invoices');
+  await Hive.openBox('settings');
+  runApp(const InvoiceApp());
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class InvoiceApp extends StatelessWidget {
+  const InvoiceApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Student Profile',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const StudentProfileScreen(),
+      title: 'Invoice Generator',
+      debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      home: const AppShell(),
     );
   }
 }
 
-class StudentProfileScreen extends StatelessWidget {
-  const StudentProfileScreen({super.key});
+/// Main navigation shell with bottom nav bar.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key});
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Student Profile'),
-        backgroundColor: Colors.deepPurple,
+    // Screens rebuilt on every build so they pick up data changes
+    final screens = [
+      DashboardScreen(
+        onNavigateToInvoices: () => setState(() => _currentIndex = 1),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            // Profile picture
-            const CircleAvatar(
-              radius: 60,
-              backgroundImage: AssetImage('assets/profile.jpg'),
-            ),
+      const InvoiceListScreen(),
+      const SettingsScreen(),
+    ];
 
-            const SizedBox(height: 16),
-
-            // Full Name
-            const Text(
-              'Muhammad Haris',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-            ),
-
-            const SizedBox(height: 4),
-
-            // Department
-            const Text(
-              'BS Computer Science',
-              style: TextStyle(fontSize: 16, color: Colors.grey),
-            ),
-
-            const SizedBox(height: 20),
-
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.deepPurple.shade50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: const [
-                      Icon(Icons.school, color: Colors.deepPurple),
-                      SizedBox(width: 10),
-                      Text(
-                        'University: CUSIT Peshawar',
-                        style: TextStyle(fontSize: 15),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Row(
-                    children: const [
-                      Icon(Icons.book, color: Colors.deepPurple),
-                      SizedBox(width: 10),
-                      Text(
-                        'Department: Computer Science',
-                        style: TextStyle(fontSize: 15),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Row(
-                    children: const [
-                      Icon(Icons.calendar_today, color: Colors.deepPurple),
-                      SizedBox(width: 10),
-                      Text('Semester: 8th', style: TextStyle(fontSize: 15)),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Row(
-                    children: const [
-                      Icon(Icons.email, color: Colors.deepPurple),
-                      SizedBox(width: 10),
-                      Text(
-                        'mharis7y@gmail.com',
-                        style: TextStyle(fontSize: 15),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 12),
-
-                  Row(
-                    children: const [
-                      Icon(Icons.phone, color: Colors.deepPurple),
-                      SizedBox(width: 10),
-                      Text('+92 3130437889', style: TextStyle(fontSize: 15)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 20),
-
-            // About Me section
-            Container(
-              padding: const EdgeInsets.all(16),
-              width: double.infinity,
-              decoration: BoxDecoration(
-                border: Border.all(color: Colors.deepPurple),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'About Me',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'I am a final year Computer Science student who loves building mobile apps. '
-                    'I enjoy learning new technologies and working on personal projects in my free time.',
-                    style: TextStyle(fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-
-            const SizedBox(height: 24),
-
-            // Edit Profile button
-            ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 32,
-                  vertical: 12,
-                ),
-              ),
-              child: const Text(
-                'Edit Profile',
-                style: TextStyle(color: Colors.white, fontSize: 16),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-          ],
-        ),
+    return Scaffold(
+      body: screens[_currentIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        onTap: (index) => setState(() => _currentIndex = index),
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.dashboard_outlined),
+            activeIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.receipt_long_outlined),
+            activeIcon: Icon(Icons.receipt_long),
+            label: 'Invoices',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings_outlined),
+            activeIcon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
+        ],
       ),
     );
   }
 }
+
