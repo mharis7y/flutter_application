@@ -63,7 +63,7 @@ To get a local copy up and running, follow these simple steps:
    ```
 2. Navigate to the project directory:
    ```bash
-   cd flutter_application_1
+   cd invoice-generator-app
    ```
 3. Get packages:
    ```bash
